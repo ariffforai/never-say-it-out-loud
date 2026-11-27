@@ -32,6 +32,19 @@ for (let i = 0; i < LINE.length; i++) {
   }
 }
 
+// Byte-length gate: the entry is pure ASCII, so its UTF-8 byte length
+// must equal its character count, and both must sit inside the kit's
+// 1-200 limit. A multi-byte character would make the on-disk entry
+// longer than its character count, so the gate fails rather than
+// letting a longer-on-disk entry through.
+const BYTE_LENGTH = Buffer.byteLength(LINE, "utf8");
+if (BYTE_LENGTH !== LINE.length) {
+  fail(`line must be pure ASCII: ${BYTE_LENGTH} bytes for ${LINE.length} chars`);
+}
+if (BYTE_LENGTH < 1 || BYTE_LENGTH > 200) {
+  fail(`line must be 1-200 bytes, got ${BYTE_LENGTH}`);
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync(OUTPUT_PATH, LINE + "\n", "utf8");
 
